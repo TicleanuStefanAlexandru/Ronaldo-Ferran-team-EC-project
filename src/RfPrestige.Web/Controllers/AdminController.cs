@@ -10,10 +10,12 @@ namespace RfPrestige.Web.Controllers;
 public class AdminController : Controller
 {
     private readonly AppDbContext _context;
+    private readonly IWebHostEnvironment _env;
 
-    public AdminController(AppDbContext context)
+    public AdminController(AppDbContext context, IWebHostEnvironment env)
     {
         _context = context;
+        _env = env;
     }
 
     [HttpGet]
@@ -56,6 +58,7 @@ public class AdminController : Controller
     {
         if (string.IsNullOrEmpty(vin))
         {
+            ViewBag.IsNew = true;
             return View(new Car { StockQuantity = 1, IsAvailable = true, Year = DateTime.UtcNow.Year });
         }
 
@@ -65,16 +68,43 @@ public class AdminController : Controller
 
         if (car == null) return NotFound();
 
+        ViewBag.IsNew = false;
         return View(car);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> CarSave(Car car, string? imageUrl)
+    public async Task<IActionResult> CarSave(Car car, IFormFile? primaryImage, bool isNew = false)
     {
+        string? uploadedImageUrl = null;
+        if (primaryImage != null && primaryImage.Length > 0)
+        {
+            var ext = Path.GetExtension(primaryImage.FileName).ToLowerInvariant();
+            var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg" };
+            if (!allowedExtensions.Contains(ext))
+            {
+                ModelState.AddModelError("primaryImage", "Please upload a valid image file (JPG, PNG, WEBP, GIF, or SVG).");
+            }
+        }
+
         if (!ModelState.IsValid)
         {
+            ViewBag.IsNew = isNew;
             return View("CarEdit", car);
+        }
+
+        if (primaryImage != null && primaryImage.Length > 0)
+        {
+            var ext = Path.GetExtension(primaryImage.FileName).ToLowerInvariant();
+            var uploadsDir = Path.Combine(_env.WebRootPath, "uploads", "cars");
+            Directory.CreateDirectory(uploadsDir);
+            var fileName = $"{car.Vin}-{Guid.NewGuid():N}{ext}";
+            var filePath = Path.Combine(uploadsDir, fileName);
+            using (var stream = new FileStream(filePath, FileMode.Create))
+            {
+                await primaryImage.CopyToAsync(stream);
+            }
+            uploadedImageUrl = $"/uploads/cars/{fileName}";
         }
 
         var existing = await _context.Cars
@@ -83,9 +113,11 @@ public class AdminController : Controller
 
         if (existing == null)
         {
-            if (!string.IsNullOrEmpty(imageUrl))
+            car.StockQuantity = 1;
+            car.IsAvailable = true;
+            if (!string.IsNullOrEmpty(uploadedImageUrl))
             {
-                car.Images.Add(new CarImage { CarVin = car.Vin, ImageUrl = imageUrl });
+                car.Images.Add(new CarImage { CarVin = car.Vin, ImageUrl = uploadedImageUrl });
             }
             _context.Cars.Add(car);
             TempData["SuccessMessage"] = $"Vehicle {car.Make} {car.Model} added to inventory.";
@@ -102,13 +134,21 @@ public class AdminController : Controller
             existing.Transmission = car.Transmission;
             existing.Fuel = car.Fuel;
             existing.EngineDescription = car.EngineDescription;
-            existing.StockQuantity = car.StockQuantity;
             existing.IsAvailable = car.IsAvailable;
+            existing.StockQuantity = car.IsAvailable ? 1 : 0;
             existing.Description = car.Description;
 
-            if (!string.IsNullOrEmpty(imageUrl) && !existing.Images.Any(i => i.ImageUrl == imageUrl))
+            if (!string.IsNullOrEmpty(uploadedImageUrl))
             {
-                existing.Images.Add(new CarImage { CarVin = existing.Vin, ImageUrl = imageUrl });
+                var firstImage = existing.Images.FirstOrDefault();
+                if (firstImage != null)
+                {
+                    firstImage.ImageUrl = uploadedImageUrl;
+                }
+                else
+                {
+                    existing.Images.Add(new CarImage { CarVin = existing.Vin, ImageUrl = uploadedImageUrl });
+                }
             }
 
             TempData["SuccessMessage"] = $"Vehicle {car.Make} {car.Model} updated successfully.";

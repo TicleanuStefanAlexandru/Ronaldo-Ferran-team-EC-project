@@ -14,23 +14,6 @@
                 <p class="text-secondary small mb-0">Access private wishlist, order documents, and delivery addresses.</p>
             </div>
 
-            <!-- Quick Demo Accounts Autofill -->
-            <div class="p-3 bg-dark-alt rounded border border-gold-subtle mb-4">
-                <div class="text-gold small text-uppercase tracking-wider fw-bold mb-2 text-center">
-                    <i class="bi bi-person-badge me-1"></i> Quick Demo Access
-                </div>
-                <div class="d-grid gap-2">
-                    <button type="button" class="btn btn-outline-gold-subtle btn-sm text-start py-2 d-flex justify-content-between align-items-center" onclick="fillForm('customer@rfprestige.ro', 'Demo123!')">
-                        <span><i class="bi bi-person text-gold me-2"></i><strong>Customer:</strong> customer@rfprestige.ro</span>
-                        <span class="badge bg-gold text-dark" style="font-size: 0.65rem;">DEMO</span>
-                    </button>
-                    <button type="button" class="btn btn-outline-gold-subtle btn-sm text-start py-2 d-flex justify-content-between align-items-center" onclick="fillForm('admin@rfprestige.ro', 'Admin123!')">
-                        <span><i class="bi bi-shield-lock text-gold me-2"></i><strong>Admin:</strong> admin@rfprestige.ro</span>
-                        <span class="badge bg-danger text-white" style="font-size: 0.65rem;">STAFF</span>
-                    </button>
-                </div>
-            </div>
-
             <form asp-controller="Account" asp-action="Login" method="post" data-testid="login-form">
                 @Html.AntiForgeryToken()
                 <input type="hidden" asp-for="ReturnUrl" />
@@ -85,12 +68,3 @@
         </div>
     </div>
 </div>
-
-@section Scripts {
-    <script>
-        function fillForm(email, pass) {
-            document.getElementById('input-email').value = email;
-            document.getElementById('input-password').value = pass;
-        }
-    </script>
-}

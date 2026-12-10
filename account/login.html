@@ -26,23 +26,6 @@
           <p class="text-secondary small mb-0">Access private wishlist, order documents, and delivery addresses.</p>
         </div>
 
-        <!-- Quick Demo Accounts Autofill -->
-        <div class="p-3 bg-dark-alt rounded border border-gold-subtle mb-4">
-          <div class="text-gold small text-uppercase tracking-wider fw-bold mb-2 text-center">
-            <i class="bi bi-person-badge me-1"></i> Quick Demo Access
-          </div>
-          <div class="d-grid gap-2">
-            <button type="button" class="btn btn-outline-gold-subtle btn-sm text-start py-2 d-flex justify-content-between align-items-center" id="btn-fill-customer">
-              <span><i class="bi bi-person text-gold me-2"></i><strong>Customer:</strong> customer@rfprestige.ro</span>
-              <span class="badge bg-gold text-dark" style="font-size: 0.65rem;">DEMO</span>
-            </button>
-            <button type="button" class="btn btn-outline-gold-subtle btn-sm text-start py-2 d-flex justify-content-between align-items-center" id="btn-fill-admin">
-              <span><i class="bi bi-shield-lock text-gold me-2"></i><strong>Admin:</strong> admin@rfprestige.ro</span>
-              <span class="badge bg-danger text-white" style="font-size: 0.65rem;">STAFF</span>
-            </button>
-          </div>
-        </div>
-
         <!-- Login Form -->
         <form id="login-form" novalidate data-testid="login-form">
           <!-- Hidden Anti-Forgery Token (A10) -->
@@ -122,22 +105,6 @@
       var togglePassBtn = document.getElementById('btn-toggle-password');
       var alertBox = document.getElementById('login-alert');
       var submitBtn = document.getElementById('login-submit-btn');
-
-      var fillCustBtn = document.getElementById('btn-fill-customer');
-      var fillAdminBtn = document.getElementById('btn-fill-admin');
-
-      // Autofill buttons
-      fillCustBtn.addEventListener('click', function () {
-        emailInput.value = 'customer@rfprestige.ro';
-        passwordInput.value = 'Demo123!';
-        alertBox.classList.add('d-none');
-      });
-
-      fillAdminBtn.addEventListener('click', function () {
-        emailInput.value = 'admin@rfprestige.ro';
-        passwordInput.value = 'Admin123!';
-        alertBox.classList.add('d-none');
-      });
 
       // Show / Hide Password
       togglePassBtn.addEventListener('click', function () {

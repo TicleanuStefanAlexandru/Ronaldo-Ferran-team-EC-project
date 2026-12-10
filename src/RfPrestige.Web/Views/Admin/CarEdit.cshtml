@@ -1,6 +1,6 @@
 @model Car
 @{
-    bool isNew = string.IsNullOrEmpty(Model.Vin);
+    bool isNew = ViewBag.IsNew is bool b ? b : string.IsNullOrEmpty(Model.Vin);
     ViewData["Title"] = isNew ? "Add Vehicle" : $"Edit {Model.Make} {Model.Model}";
 }
 
@@ -13,8 +13,9 @@
     </div>
 
     <div class="card-luxury p-4 p-md-5">
-        <form asp-controller="Admin" asp-action="CarSave" method="post">
+        <form asp-controller="Admin" asp-action="CarSave" method="post" enctype="multipart/form-data">
             @Html.AntiForgeryToken()
+            <input type="hidden" name="isNew" value="@isNew.ToString().ToLowerInvariant()" />
 
             <div asp-validation-summary="ModelOnly" class="alert alert-danger p-2 small mb-3"></div>
 
@@ -88,8 +89,16 @@
             </div>
 
             <div class="mb-3">
-                <label class="form-label text-gold small text-uppercase fw-semibold">Primary Image Path</label>
-                <input type="text" name="imageUrl" class="form-control" placeholder="/assets/img/default-car.svg" value="@Model.Images.FirstOrDefault()?.ImageUrl" />
+                <label for="primaryImage" class="form-label text-gold small text-uppercase fw-semibold">Primary Image</label>
+                <input type="file" id="primaryImage" name="primaryImage" class="form-control" accept="image/*" />
+                @if (!string.IsNullOrEmpty(Model.Images.FirstOrDefault()?.ImageUrl))
+                {
+                    <div class="mt-2 d-flex align-items-center gap-2">
+                        <img src="@Model.Images.FirstOrDefault()?.ImageUrl" alt="Current primary image" class="rounded border border-secondary border-opacity-25" style="height: 56px; width: 90px; object-fit: cover;" />
+                        <span class="text-secondary small">Current image (upload a new file to replace)</span>
+                    </div>
+                }
+                <span class="text-danger small">@Html.ValidationMessage("primaryImage")</span>
             </div>
 
             <div class="mb-3">
@@ -97,20 +106,17 @@
                 <textarea asp-for="Description" rows="4" class="form-control" placeholder="Finished in Shark Blue, PCCB brakes, factory warranty..."></textarea>
             </div>
 
-            <div class="row g-3 mb-4">
-                <div class="col-6">
-                    <label asp-for="StockQuantity" class="form-label text-gold small text-uppercase fw-semibold">Stock Quantity</label>
-                    <input asp-for="StockQuantity" class="form-control" type="number" min="0" max="1" />
-                </div>
-                <div class="col-6 d-flex align-items-end">
-                    <div class="form-check mb-2">
+            @if (!isNew)
+            {
+                <div class="mb-4">
+                    <div class="form-check">
                         <input class="form-check-input" type="checkbox" asp-for="IsAvailable" id="availCheck" />
                         <label class="form-check-label text-light fw-medium" for="availCheck">
                             Available for Purchase
                         </label>
                     </div>
                 </div>
-            </div>
+            }
 
             <div class="d-flex justify-content-end gap-2">
                 <a asp-controller="Admin" asp-action="Cars" class="btn btn-outline-secondary">Cancel</a>
